@@ -12,7 +12,9 @@ import type { Dream, DreamInput, DreamType, Tag, Tone } from '@/types/dream';
 /** Critères de recherche ; un critère absent n'est pas filtré. */
 export type DreamFilters = {
   query?: string; // mots-clés : cherchés dans le récit, les personnages et les tags
-  // À compléter : filtres par type de rêve, par tonalité et par tag.
+  type?: DreamType; // un seul type de rêve
+  tone?: Tone; // une seule tonalité
+  // À compléter : filtre par tag.
 };
 
 /** Une ligne de la table `dreams`, avec ses tags agrégés en JSON. */
@@ -102,7 +104,15 @@ export async function searchDreams(db: SQLiteDatabase, filters: DreamFilters = {
     where.push('d.search_text LIKE ?');
     params.push(`%${word}%`);
   }
-  // À compléter : ajouter une condition par filtre (type, tonalité, tag).
+  if (filters.type) {
+    where.push('d.type = ?');
+    params.push(filters.type);
+  }
+  if (filters.tone) {
+    where.push('d.tone = ?');
+    params.push(filters.tone);
+  }
+  // À compléter : ajouter une condition pour le filtre par tag.
 
   const sql = `${SELECT_DREAMS}
     ${where.length ? `WHERE ${where.join(' AND ')}` : ''}

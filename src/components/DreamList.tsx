@@ -17,6 +17,8 @@ type Props = {
   /** Optionnel : « tirer pour rafraîchir ». */
   refreshing?: boolean;
   onRefresh?: () => void;
+  /** Optionnel : texte affiché quand la liste est vide. */
+  emptyText?: string;
 };
 
 /** Résumé affiché sous le récit : « 2 déc. 2026 · Lucide · #vol #ville » */
@@ -31,6 +33,7 @@ export default function DreamList({
   onDeleteDream,
   refreshing = false,
   onRefresh,
+  emptyText = "Aucun rêve pour le moment.",
 }: Props) {
   const theme = useTheme();
 
@@ -43,7 +46,7 @@ export default function DreamList({
       contentContainerStyle={styles.content}
       ListEmptyComponent={
         <Text style={[styles.empty, { color: theme.textSecondary }]}>
-          Aucun rêve pour le moment.
+          {emptyText}
         </Text>
       }
       renderItem={({ item }) => (
