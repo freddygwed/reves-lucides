@@ -1,7 +1,7 @@
 // src/app/(tabs)/journal.tsx
 // Onglet « Journal » : la liste des rêves enregistrés.
 
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
 
@@ -35,6 +35,10 @@ export default function JournalScreen() {
     <Screen>
       <DreamList
         dreams={dreams}
+        // Toucher un rêve ouvre son écran de modification : /dream/<id>
+        onPressDream={(dream) =>
+          router.push({ pathname: "/dream/[id]", params: { id: dream.id } })
+        }
         refreshing={refreshing}
         onRefresh={async () => {
           setRefreshing(true);
