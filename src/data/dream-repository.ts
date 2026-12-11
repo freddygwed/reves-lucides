@@ -144,7 +144,49 @@ export async function createDream(db: SQLiteDatabase, input: DreamInput): Promis
   return id;
 }
 
-// À compléter :
-// - updateDream(db, id, input) : modifie un rêve et ses tags (dans une transaction) ;
-// - deleteDream(db, id) : supprime un rêve ;
-// - dreamToInput(dream) : convertit un Dream en DreamInput pour pré-remplir le formulaire.
+/** Modifie un rêve et remplace ses tags. `created_at` n'est pas touché. */
+export async function updateDream(db: SQLiteDatabase, id: string, input: DreamInput): Promise<void> {
+  const now = new Date().toISOString();
+  // Transaction : le rêve et ses tags sont modifiés ensemble, ou pas du tout.
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      `UPDATE dreams
+       SET text = ?, dream_date = ?, type = ?, tone = ?, clarity = ?,
+           characters = ?, search_text = ?, updated_at = ?
+       WHERE id = ?`,
+      input.text,
+      input.dreamDate,
+      input.type,
+      input.tone,
+      input.clarity,
+      JSON.stringify(input.characters),
+      buildSearchText(input),
+      now,
+      id,
+    );
+    // linkTags supprime les anciens liens puis recrée ceux du formulaire.
+    await linkTags(db, id, input.tags);
+  });
+}
+
+/**
+ * Supprime un rêve. Ses lignes de `dream_tags` partent avec lui grâce à
+ * ON DELETE CASCADE (PRAGMA foreign_keys = ON, activé dans migrateDatabase).
+ * Les tags eux-mêmes sont conservés : ils peuvent servir à d'autres rêves.
+ */
+export async function deleteDream(db: SQLiteDatabase, id: string): Promise<void> {
+  await db.runAsync('DELETE FROM dreams WHERE id = ?', id);
+}
+
+/** Convertit un rêve enregistré en valeurs de formulaire (tags → simples libellés). */
+export function dreamToInput(dream: Dream): DreamInput {
+  return {
+    text: dream.text,
+    dreamDate: dream.dreamDate,
+    type: dream.type,
+    tone: dream.tone,
+    clarity: dream.clarity,
+    characters: [...dream.characters],
+    tags: dream.tags.map((tag) => tag.label),
+  };
+}
