@@ -14,7 +14,7 @@ export type DreamFilters = {
   query?: string; // mots-clés : cherchés dans le récit, les personnages et les tags
   type?: DreamType; // un seul type de rêve
   tone?: Tone; // une seule tonalité
-  // À compléter : filtre par tag.
+  tagId?: string; // rêves qui portent ce tag (identifiant de la table `tags`)
 };
 
 /** Une ligne de la table `dreams`, avec ses tags agrégés en JSON. */
@@ -112,7 +112,12 @@ export async function searchDreams(db: SQLiteDatabase, filters: DreamFilters = {
     where.push('d.tone = ?');
     params.push(filters.tone);
   }
-  // À compléter : ajouter une condition pour le filtre par tag.
+  if (filters.tagId) {
+    // Sous-requête sur la table de liaison : le rêve doit avoir ce tag parmi les siens.
+    // (Filtrer directement sur `t.id` ne garderait que ce tag dans la liste affichée.)
+    where.push('d.id IN (SELECT dt2.dream_id FROM dream_tags dt2 WHERE dt2.tag_id = ?)');
+    params.push(filters.tagId);
+  }
 
   const sql = `${SELECT_DREAMS}
     ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
@@ -123,7 +128,16 @@ export async function searchDreams(db: SQLiteDatabase, filters: DreamFilters = {
   return rows.map(rowToDream);
 }
 
-// À compléter : listTags(db) — les tags utilisés par au moins un rêve, triés par libellé.
+/** Les tags utilisés par au moins un rêve, triés par libellé (pour le filtre par tag). */
+export async function listTags(db: SQLiteDatabase): Promise<Tag[]> {
+  // EXISTS : un tag dont tous les rêves ont été supprimés n'est pas proposé.
+  const tags = await db.getAllAsync<Tag>(
+    `SELECT t.id, t.label FROM tags t
+     WHERE EXISTS (SELECT 1 FROM dream_tags dt WHERE dt.tag_id = t.id)`,
+  );
+  // Tri en JavaScript pour respecter l'ordre français (accents, majuscules).
+  return tags.sort((a, b) => a.label.localeCompare(b.label, 'fr'));
+}
 
 export async function getDream(db: SQLiteDatabase, id: string): Promise<Dream | null> {
   const row = await db.getFirstAsync<DreamRow>(`${SELECT_DREAMS} WHERE d.id = ? GROUP BY d.id`, id);

@@ -1,8 +1,7 @@
 // src/components/DreamFilters.tsx
 // Barre de recherche et filtres du Journal.
 // Fichier fourni partiellement : la recherche par mots-clés est fournie,
-// les filtres par type et par tonalité reprennent les listes de DreamForm ;
-// le filtre par tag reste à ajouter.
+// les filtres par type, par tonalité et par tag reprennent les listes de DreamForm.
 
 import { Column, Host, TextInput, useNativeState } from "@expo/ui";
 import { StyleSheet, Text, View } from "react-native";
@@ -16,6 +15,7 @@ import {
   TONE_LABELS,
   TONES,
   type DreamType,
+  type Tag,
   type Tone,
 } from "@/types/dream";
 
@@ -32,12 +32,19 @@ const TONE_LABELS_WITH_ALL: Record<Tone | All, string> = { [ALL]: "Toutes", ...T
 
 type Props = {
   value: Filters;
+  /** Tags proposés dans le filtre par tag (chargés par le Journal avec listTags). */
+  tags: Tag[];
   onChange: (filters: Filters) => void;
 };
 
-export default function DreamFilters({ value, onChange }: Props) {
+export default function DreamFilters({ value, tags, onChange }: Props) {
   const theme = useTheme();
   const query = useNativeState(value.query ?? "");
+
+  // Les options du filtre par tag sont les identifiants ; on affiche les libellés.
+  const tagOptions = [ALL, ...tags.map((tag) => tag.id)];
+  const tagLabels: Record<string, string> = { [ALL]: "Tous" };
+  for (const tag of tags) tagLabels[tag.id] = `#${tag.label}`;
 
   return (
     <View style={styles.container}>
@@ -88,7 +95,18 @@ export default function DreamFilters({ value, onChange }: Props) {
           />
         </View>
 
-        {/* À compléter : un SelectField pour le filtre par tag, avec une option « Tous ». */}
+        <View style={styles.row}>
+          <Text style={[styles.label, { color: theme.text }]}>Tag</Text>
+          <SelectField
+            options={tagOptions}
+            labels={tagLabels}
+            value={value.tagId ?? ALL}
+            onChange={(tagId) =>
+              onChange({ ...value, tagId: tagId === ALL ? undefined : tagId })
+            }
+            accessibilityLabel="Filtrer par tag"
+          />
+        </View>
       </View>
     </View>
   );
@@ -96,7 +114,7 @@ export default function DreamFilters({ value, onChange }: Props) {
 
 const styles = StyleSheet.create({
   container: { padding: 16, gap: 12 },
-  // Les deux listes côte à côte, et l'une sous l'autre si l'écran est trop étroit.
+  // Les listes côte à côte, et l'une sous l'autre si l'écran est trop étroit.
   selects: { flexDirection: "row", flexWrap: "wrap", gap: 16 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   label: { fontSize: 14 },
