@@ -31,7 +31,12 @@ export function SelectField<T extends string>({
           { borderColor: theme.border, backgroundColor: theme.background },
         ]}
       >
-        <Text style={[styles.value, { color: theme.text }]}>{labels[value]}</Text>
+        <Text
+          style={[styles.value, { color: theme.text }]}
+          numberOfLines={1} // libellé trop long (ex. tag) → « … » au lieu de passer à la ligne
+        >
+          {labels[value]}
+        </Text>
         <Text style={[styles.arrow, { color: theme.textSecondary }]}>⌄</Text>
       </Pressable>
 
@@ -96,14 +101,15 @@ const styles = StyleSheet.create({
   field: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 16,
+    justifyContent: "space-between", // flèche à droite quand le champ est élargi
+    gap: 8,
     height: 40,
     paddingLeft: 12,
     paddingRight: 12,
     borderWidth: 1,
     borderRadius: 8,
   },
-  value: { fontSize: 14 },
+  value: { fontSize: 14, flexShrink: 1 },
   arrow: { fontSize: 16, marginTop: -6 },
   backdrop: {
     flex: 1,

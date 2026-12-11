@@ -44,6 +44,10 @@ export default function DreamList({
       refreshing={refreshing}
       onRefresh={onRefresh}
       contentContainerStyle={styles.content}
+      // Faire défiler la liste ferme le clavier ouvert par la recherche ;
+      // un toucher sur un rêve fonctionne même si le clavier est ouvert.
+      keyboardDismissMode="on-drag"
+      keyboardShouldPersistTaps="handled"
       ListEmptyComponent={
         <Text style={[styles.empty, { color: theme.textSecondary }]}>
           {emptyText}

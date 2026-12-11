@@ -5,9 +5,16 @@
 // (La suppression se fait depuis le Journal.)
 
 import { router, useLocalSearchParams } from "expo-router";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import { useSQLiteContext } from "expo-sqlite";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import DreamForm from "@/components/DreamForm";
 import { dreamToInput, getDream, updateDream } from "@/data/dream-repository";
@@ -18,6 +25,9 @@ export default function EditDreamScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useSQLiteContext();
   const theme = useTheme();
+  // Hauteur de l'en-tête « Modifier le rêve » : le clavier se mesure depuis le haut de
+  // l'écran, alors que le contenu commence sous l'en-tête.
+  const headerHeight = useHeaderHeight();
 
   // undefined = chargement en cours, null = rêve introuvable
   const [dream, setDream] = useState<Dream | null | undefined>(undefined);
@@ -60,7 +70,12 @@ export default function EditDreamScreen() {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    // Réduit l'écran de la hauteur du clavier : le formulaire défile jusqu'au champ saisi.
+    <KeyboardAvoidingView
+      behavior="padding"
+      keyboardVerticalOffset={headerHeight}
+      style={[styles.container, { backgroundColor: theme.background }]}
+    >
       {/* Le formulaire n'est affiché qu'une fois le rêve chargé :
           il lit initialValue seulement à sa création. */}
       <DreamForm
@@ -71,7 +86,7 @@ export default function EditDreamScreen() {
           backToJournal();
         }}
       />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
