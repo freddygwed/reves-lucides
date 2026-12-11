@@ -12,6 +12,8 @@ type Props = {
   dreams: Dream[];
   /** Optionnel : action au toucher d'un rêve (ex. ouvrir l'écran de modification). */
   onPressDream?: (dream: Dream) => void;
+  /** Optionnel : affiche un bouton « Supprimer » sur chaque ligne. */
+  onDeleteDream?: (dream: Dream) => void;
   /** Optionnel : « tirer pour rafraîchir ». */
   refreshing?: boolean;
   onRefresh?: () => void;
@@ -26,6 +28,7 @@ function summary(dream: Dream): string {
 export default function DreamList({
   dreams,
   onPressDream,
+  onDeleteDream,
   refreshing = false,
   onRefresh,
 }: Props) {
@@ -55,12 +58,30 @@ export default function DreamList({
             },
           ]}
         >
-          <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>
-            {item.text}
-          </Text>
-          <Text style={[styles.summary, { color: theme.textSecondary }]}>
-            {summary(item)}
-          </Text>
+          <View style={styles.body}>
+            <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>
+              {item.text}
+            </Text>
+            <Text style={[styles.summary, { color: theme.textSecondary }]}>
+              {summary(item)}
+            </Text>
+          </View>
+
+          {onDeleteDream && (
+            // Pressable imbriqué : le toucher supprime sans ouvrir la modification.
+            <Pressable
+              onPress={() => onDeleteDream(item)}
+              accessibilityRole="button"
+              accessibilityLabel="Supprimer ce rêve"
+              hitSlop={8}
+              style={({ pressed }) => [
+                styles.deleteButton,
+                { borderColor: theme.error, opacity: pressed ? 0.6 : 1 },
+              ]}
+            >
+              <Text style={[styles.deleteText, { color: theme.error }]}>Supprimer</Text>
+            </Pressable>
+          )}
         </Pressable>
       )}
       ItemSeparatorComponent={() => <View style={styles.separator} />}
@@ -70,7 +91,21 @@ export default function DreamList({
 
 const styles = StyleSheet.create({
   content: { padding: 16 },
-  row: { padding: 12, borderRadius: 12, gap: 4 },
+  row: {
+    padding: 12,
+    borderRadius: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  body: { flex: 1, gap: 4 },
+  deleteButton: {
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+  },
+  deleteText: { fontSize: 13, fontWeight: "600" },
   title: { fontSize: 16, fontWeight: "500" },
   summary: { fontSize: 13 },
   separator: { height: 8 },

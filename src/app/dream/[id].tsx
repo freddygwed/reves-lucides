@@ -2,6 +2,7 @@
 // Écran « Modifier le rêve » : ouvert depuis le Journal avec l'identifiant du rêve
 // dans l'URL (/dream/<id>). Il charge le rêve, pré-remplit le formulaire,
 // enregistre les modifications puis revient au Journal.
+// (La suppression se fait depuis le Journal.)
 
 import { router, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";

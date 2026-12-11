@@ -7,7 +7,8 @@ import { useCallback, useState } from "react";
 
 import DreamList from "@/components/DreamList";
 import { Screen } from "@/components/Screen";
-import { searchDreams } from "@/data/dream-repository";
+import { deleteDream, searchDreams } from "@/data/dream-repository";
+import { confirmDeleteDream, showMessage } from "@/lib/confirm";
 import type { Dream } from "@/types/dream";
 
 export default function JournalScreen() {
@@ -22,6 +23,18 @@ export default function JournalScreen() {
       console.error(error);
     }
   }, [db]);
+
+  const handleDelete = async (dream: Dream) => {
+    if (!(await confirmDeleteDream())) return;
+    try {
+      await deleteDream(db, dream.id);
+      // Retire la ligne tout de suite, sans relire toute la base.
+      setDreams((current) => current.filter((d) => d.id !== dream.id));
+    } catch (error) {
+      console.error(error);
+      showMessage("La suppression a échoué. Réessaie.");
+    }
+  };
 
   // useFocusEffect : recharge la liste à chaque fois que l'onglet redevient visible
   // (par exemple après l'ajout d'un rêve dans l'autre onglet).
@@ -39,6 +52,7 @@ export default function JournalScreen() {
         onPressDream={(dream) =>
           router.push({ pathname: "/dream/[id]", params: { id: dream.id } })
         }
+        onDeleteDream={handleDelete}
         refreshing={refreshing}
         onRefresh={async () => {
           setRefreshing(true);
