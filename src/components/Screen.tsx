@@ -8,9 +8,10 @@
 // - Grand écran (tablette, web) : le contenu est limité à MAX_CONTENT_WIDTH et centré.
 
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, StyleSheet } from "react-native";
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { MAX_CONTENT_WIDTH } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 
@@ -28,6 +29,10 @@ export function Screen({ children }: { children: ReactNode }) {
     >
       {/* behavior="padding" sur les deux plateformes (recommandation Expo). */}
       <KeyboardAvoidingView behavior="padding" style={styles.content}>
+        {/* Barre du haut : bouton clair / sombre, aligné à droite. */}
+        <View style={styles.topBar}>
+          <ThemeToggle />
+        </View>
         {children}
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -41,5 +46,11 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: MAX_CONTENT_WIDTH,
     alignSelf: "center",
+  },
+  topBar: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    paddingHorizontal: 16,
+    paddingTop: 8,
   },
 });

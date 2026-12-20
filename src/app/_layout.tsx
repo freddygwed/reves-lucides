@@ -3,9 +3,10 @@
 
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { SQLiteProvider } from "expo-sqlite";
-import { useColorScheme } from "react-native";
-
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { DATABASE_NAME, migrateDatabase } from "@/data/database";
+// Notre hook (pas celui de react-native) : il tient compte du bouton clair / sombre.
+import { useColorScheme } from "@/hooks/use-color-scheme";
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
@@ -18,7 +19,13 @@ export default function RootLayout() {
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           {/* Écran de modification, empilé au-dessus des onglets (avec bouton retour). */}
-          <Stack.Screen name="dream/[id]" options={{ title: "Modifier le rêve" }} />
+          <Stack.Screen
+            name="dream/[id]"
+            options={{
+              title: "Modifier le rêve",
+              headerRight: () => <ThemeToggle />, // bouton clair / sombre dans l'en-tête
+            }}
+          />
         </Stack>
       </ThemeProvider>
     </SQLiteProvider>
