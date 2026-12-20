@@ -17,6 +17,7 @@ import {
 } from "react-native";
 
 import DreamForm from "@/components/DreamForm";
+import { MAX_CONTENT_WIDTH } from "@/constants/theme";
 import { dreamToInput, getDream, updateDream } from "@/data/dream-repository";
 import { useTheme } from "@/hooks/use-theme";
 import type { Dream } from "@/types/dream";
@@ -78,19 +79,28 @@ export default function EditDreamScreen() {
     >
       {/* Le formulaire n'est affiché qu'une fois le rêve chargé :
           il lit initialValue seulement à sa création. */}
-      <DreamForm
-        initialValue={dreamToInput(dream)}
-        submitLabel="Enregistrer les modifications"
-        onSubmit={async (input) => {
-          await updateDream(db, dream.id, input);
-          backToJournal();
-        }}
-      />
+      {/* Même largeur maximale que les onglets (voir Screen.tsx). */}
+      <View style={styles.content}>
+        <DreamForm
+          initialValue={dreamToInput(dream)}
+          submitLabel="Enregistrer les modifications"
+          onSubmit={async (input) => {
+            await updateDream(db, dream.id, input);
+            backToJournal();
+          }}
+        />
+      </View>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  content: {
+    flex: 1,
+    width: "100%",
+    maxWidth: MAX_CONTENT_WIDTH,
+    alignSelf: "center",
+  },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
 });

@@ -79,7 +79,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    height: 40,
+    minHeight: 40, // minHeight : le champ grandit si la police du téléphone est agrandie
+    paddingVertical: 8,
     paddingHorizontal: 12,
     borderWidth: 1,
     borderRadius: 8,
